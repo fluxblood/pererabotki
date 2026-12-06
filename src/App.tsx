@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { AppDataProvider, useAppData } from './context/AppData';
 import { ToastProvider } from './components/Toast';
 import { TabBar, type TabId } from './components/TabBar';
@@ -38,6 +39,11 @@ function ThemeController() {
       root.style.colorScheme = dark ? 'dark' : 'light';
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', dark ? '#0a0c12' : '#f3f6fb');
+      if (Capacitor.isNativePlatform()) {
+        void SystemBars.setStyle({
+          style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
+        }).catch(() => undefined);
+      }
     };
     apply();
     media.addEventListener('change', apply);
@@ -147,6 +153,37 @@ function AppShell() {
     },
     [shifts],
   );
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let disposed = false;
+    let removeListener: (() => Promise<void>) | null = null;
+    void import('@capacitor/app').then(({ App: NativeApp }) => {
+      if (disposed) return;
+      void NativeApp.addListener('backButton', () => {
+        if (editor.open) {
+          setEditor((current) => ({ ...current, open: false }));
+          return;
+        }
+        if (route === 'settings') {
+          closeSettings();
+          return;
+        }
+        if (route !== 'home') {
+          openTab('home');
+          return;
+        }
+        void NativeApp.exitApp();
+      }).then((handle) => {
+        if (disposed) void handle.remove();
+        else removeListener = () => handle.remove();
+      });
+    });
+    return () => {
+      disposed = true;
+      if (removeListener) void removeListener();
+    };
+  }, [closeSettings, editor.open, openTab, route]);
 
   if (error) return <ErrorScreen onRetry={retryLoad} />;
   if (!ready) return <LoadingScreen />;

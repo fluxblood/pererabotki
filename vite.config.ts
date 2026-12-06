@@ -11,6 +11,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: null,
       includeAssets: ['icons/apple-touch-icon.png', 'fonts/*.ttf'],
       manifest: {
         name: 'Переработки — учёт сверхурочных',

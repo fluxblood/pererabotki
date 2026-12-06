@@ -2,7 +2,7 @@
 
 [![Deploy PWA to GitHub Pages](https://github.com/fluxblood/pererabotki/actions/workflows/deploy.yml/badge.svg)](https://github.com/fluxblood/pererabotki/actions/workflows/deploy.yml)
 
-PWA для iPhone: учёт фактически отработанных смен, автоматический расчёт сверхурочных часов и заработка по производственному календарю РФ.
+PWA для iPhone и Android-приложение: учёт фактически отработанных смен, автоматический расчёт сверхурочных часов и заработка по производственному календарю РФ.
 
 Приложение работает полностью на устройстве: React + TypeScript + Vite, данные хранятся в IndexedDB, офлайн-режим обеспечивает Workbox Service Worker. Внешний API используется только для обновления производственного календаря; в приложении уже есть встроенные официальные снимки календаря на 2024–2027 годы, поэтому первый запуск и работа без сети не зависят от сервера.
 
@@ -40,6 +40,35 @@ pnpm test       # 20 сценариев e2e + проверка формулы 78
 
 После первой загрузки приложение открывается как standalone PWA, работает без интернета и сохраняет данные между запусками.
 
+## Android APK
+
+Готовый подписанный APK: https://github.com/fluxblood/pererabotki/releases/latest
+
+- Package: `ru.fluxblood.pererabotki`
+- Минимальная версия: Android 8.0 (API 26), target SDK 37
+- Веб-приложение и все ресурсы упакованы внутри APK, интернет нужен только для обновления производственного календаря.
+- Данные хранятся в IndexedDB внутри WebView и сохраняются между запусками и обновлениями приложения.
+- Экспорт CSV/XLSX/PDF и резервная копия на Android открывают системное меню «Поделиться», откуда файл можно сохранить или отправить.
+
+Сборка APK:
+
+```bash
+pnpm install
+pnpm android:sync
+cd android
+gradlew.bat assembleDebug
+```
+
+Для release-сборки нужен `android/keystore.properties` и ключ из `.signing/` (оба исключены из публичного репозитория):
+
+```bash
+cd android
+gradlew.bat assembleRelease
+```
+
+APK: `android/app/build/outputs/apk/release/app-release.apk`.
+SHA-256 сертификата подписи: `31:24:7A:AB:BC:44:4F:32:D2:12:F2:E1:06:A0:E3:5D:B6:C2:67:28:A2:BE:27:38:C3:8D:11:E8:64:81:6C:03`.
+
 ## Архитектура
 
 ```
@@ -68,6 +97,9 @@ public/
 test/
   e2e.mjs                  интеграционные сценарии
   formula.mjs              проверка формулы на примере из ТЗ
+android/                   Capacitor-оболочка Android
+assets/                    исходники иконки и splash screen
+capacitor.config.ts        appId, webDir, SystemBars
 ```
 
 ### Хранилище IndexedDB `pererabotki-db` (version 1)

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { useAppData } from '../context/AppData';
 import type { BackupPayload, CalendarYearRecord, DayOverrideType } from '../types';
 import { createCalculator } from '../lib/calc';
@@ -73,6 +74,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
     typeof window !== 'undefined' &&
     (window.matchMedia('(display-mode: standalone)').matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true);
+  const isNative = Capacitor.isNativePlatform();
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
   const online = typeof navigator !== 'undefined' ? navigator.onLine : true;
 
@@ -482,12 +484,27 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
             <Icon name="share" size={20} />
           </span>
           <div>
-            <h2>Установка на iPhone</h2>
-            <p>{isStandalone ? 'Приложение уже установлено' : 'Работает офлайн после первой загрузки'}</p>
+            <h2>{isNative ? 'Android-приложение' : 'Установка на iPhone'}</h2>
+            <p>
+              {isNative
+                ? 'APK установлен на этом устройстве'
+                : isStandalone
+                  ? 'Приложение уже установлено'
+                  : 'Работает офлайн после первой загрузки'}
+            </p>
           </div>
-          {isStandalone && <Pill tone="green" icon="check">PWA</Pill>}
+          {isNative ? (
+            <Pill tone="green" icon="check">APK</Pill>
+          ) : (
+            isStandalone && <Pill tone="green" icon="check">PWA</Pill>
+          )}
         </div>
-        {isStandalone ? (
+        {isNative ? (
+          <InlineNotice tone="success" icon="check">
+            Вы используете Android-версию. Данные хранятся локально, обновления устанавливаются из
+            GitHub Releases.
+          </InlineNotice>
+        ) : isStandalone ? (
           <InlineNotice tone="success" icon="check">
             Откройте приложение с экрана «Домой» — оно работает как нативное и без интернета.
           </InlineNotice>
@@ -499,7 +516,7 @@ export function SettingsScreen({ onBack }: SettingsScreenProps) {
             </button>
             {(showInstallHelp || isIOS) && (
               <ol className="install-steps">
-                <li><span>1</span>Откройте сайт в Safari</li>
+                <li><span>1</span>Откройте сайт в {isIOS ? 'Safari' : 'Chrome'}</li>
                 <li><span>2</span>Нажмите кнопку «Поделиться» <Icon name="share" size={15} /></li>
                 <li><span>3</span>Выберите «На экран „Домой“»</li>
                 <li><span>4</span>Нажмите «Добавить»</li>

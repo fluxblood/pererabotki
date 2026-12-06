@@ -3,6 +3,15 @@ dist/
 test/downloads/
 test/shots/
 .tmp/
+.signing/
+android/keystore.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+release/
+*.apk
+*.aab
 *.local
 *.zip
 .DS_Store

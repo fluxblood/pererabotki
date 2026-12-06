@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import type {
   AppSettings,
   BackupPayload,
@@ -9,7 +10,48 @@ import type {
 import { isDateKey } from './dates';
 import { isCalendarRecordValid } from './productionCalendar';
 
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(reader.error ?? new Error('Не удалось прочитать файл'));
+    reader.onload = () => {
+      const result = String(reader.result ?? '');
+      resolve(result.slice(result.indexOf(',') + 1));
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function saveNativeBlob(blob: Blob, filename: string): Promise<void> {
+  const [{ Filesystem, Directory }, { Share }] = await Promise.all([
+    import('@capacitor/filesystem'),
+    import('@capacitor/share'),
+  ]);
+  const data = await blobToBase64(blob);
+  const written = await Filesystem.writeFile({
+    path: filename,
+    data,
+    directory: Directory.Cache,
+    recursive: true,
+  });
+  await Share.share({
+    title: filename,
+    text: 'Файл приложения «Переработки»',
+    files: [written.uri],
+    dialogTitle: 'Сохранить или отправить файл',
+  });
+}
+
 export function downloadBlob(blob: Blob, filename: string): void {
+  if (Capacitor.isNativePlatform()) {
+    void saveNativeBlob(blob, filename).catch((error: unknown) => {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!/cancel|отмен/i.test(message)) {
+        window.alert(`Не удалось сохранить файл: ${message}`);
+      }
+    });
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
