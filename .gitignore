@@ -1,0 +1,8 @@
+node_modules/
+dist/
+test/downloads/
+test/shots/
+.tmp/
+*.local
+*.zip
+.DS_Store
