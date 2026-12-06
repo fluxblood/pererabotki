@@ -1,5 +1,7 @@
 # Переработки
 
+[![Deploy PWA to GitHub Pages](https://github.com/fluxblood/pererabotki/actions/workflows/deploy.yml/badge.svg)](https://github.com/fluxblood/pererabotki/actions/workflows/deploy.yml)
+
 PWA для iPhone: учёт фактически отработанных смен, автоматический расчёт сверхурочных часов и заработка по производственному календарю РФ.
 
 Приложение работает полностью на устройстве: React + TypeScript + Vite, данные хранятся в IndexedDB, офлайн-режим обеспечивает Workbox Service Worker. Внешний API используется только для обновления производственного календаря; в приложении уже есть встроенные официальные снимки календаря на 2024–2027 годы, поэтому первый запуск и работа без сети не зависят от сервера.
